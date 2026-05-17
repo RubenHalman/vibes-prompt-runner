@@ -225,7 +225,7 @@ jobs:
           XVFB_PID=$!
           sleep 2
           npm test 2>&1 | tee /tmp/ava-output.log
-          EXIT_CODE=$?
+          EXIT_CODE=${PIPESTATUS[0]}
           kill $XVFB_PID 2>/dev/null || true
           echo "exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"
           exit 0

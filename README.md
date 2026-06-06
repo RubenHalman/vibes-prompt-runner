@@ -267,7 +267,7 @@ The workflow (`ava-engine.yml`) handles everything else: authenticating, install
 
 ```yaml
 # Scratch org rotation (default)
-uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+uses: Halmanandco/vibes-prompt-runner/.github/workflows/ava-engine.yml@main
 with:
   prompt: "Your prompt here"
 secrets:
@@ -276,7 +276,7 @@ secrets:
 # --- OR ---
 
 # Target org mode
-uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+uses: Halmanandco/vibes-prompt-runner/.github/workflows/ava-engine.yml@main
 with:
   prompt: "Your prompt here"
 secrets:
@@ -308,7 +308,7 @@ on:
 
 jobs:
   scheduled-vpr:
-    uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+    uses: Halmanandco/vibes-prompt-runner/.github/workflows/ava-engine.yml@main
     with:
       prompt: "Run a daily Salesforce org health check and summarize risks."
       ava_profile: live-analysis

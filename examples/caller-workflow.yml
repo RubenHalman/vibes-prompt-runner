@@ -1,7 +1,7 @@
 # Copy this file to .github/workflows/run-ava.yml in any repo that needs ava.
 #
 # Required setup:
-#   1. In Halmanandco/ava → Settings → Actions → Access →
+#   1. In Halmanandco/vibes-prompt-runner → Settings → Actions → Access →
 #      set "Accessible from repositories in the 'Halmanandco' organization"
 #
 #   2. Add repository secrets (Settings → Secrets → Actions):
@@ -24,8 +24,8 @@
 #        and add/remove labels in THIS repo.
 #
 #      AVA_CHECKOUT_TOKEN (optional)
-#        A token with read access to Halmanandco/ava (e.g. a PAT or org-scoped
-#        token). Only needed if Halmanandco/ava is not already accessible to
+#        A token with read access to Halmanandco/vibes-prompt-runner (e.g. a PAT or org-scoped
+#        token). Only needed if Halmanandco/vibes-prompt-runner is not already accessible to
 #        this repo via org-wide Actions access. If omitted, the engine falls
 #        back to github.token which only works within the same org/visibility.
 #
@@ -125,7 +125,7 @@ jobs:
 
   run:
     needs: parse
-    uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+    uses: Halmanandco/vibes-prompt-runner/.github/workflows/ava-engine.yml@main
     with:
       prompt:                  ${{ needs.parse.outputs.prompt }}
       auto_approve:            ${{ needs.parse.outputs.auto_approve == 'true' }}

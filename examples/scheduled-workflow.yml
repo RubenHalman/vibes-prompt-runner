@@ -10,8 +10,8 @@
 #        - SFDX_AUTH_URL for scratch org rotation, or
 #        - TARGET_ORG_AUTH_URL for target org mode
 #
-#   2. If Halmanandco/ava is private or not Actions-accessible from this repo,
-#      add AVA_CHECKOUT_TOKEN with read access to Halmanandco/ava.
+#   2. If Halmanandco/vibes-prompt-runner is private or not Actions-accessible from this repo,
+#      add AVA_CHECKOUT_TOKEN with read access to Halmanandco/vibes-prompt-runner.
 #
 #   3. Edit the cron and prompt below.
 #
@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   scheduled-vpr:
-    uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+    uses: Halmanandco/vibes-prompt-runner/.github/workflows/ava-engine.yml@main
     with:
       prompt: |
         Run a daily Salesforce org health check.
@@ -62,5 +62,5 @@ jobs:
       # Required only when the engine needs to push/comment back to the caller repo.
       CALLER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Optional unless Halmanandco/ava is private or not accessible to this repo.
+      # Optional unless Halmanandco/vibes-prompt-runner is private or not accessible to this repo.
       AVA_CHECKOUT_TOKEN: ${{ secrets.AVA_CHECKOUT_TOKEN }}

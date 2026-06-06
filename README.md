@@ -7,9 +7,9 @@ End-to-end security tests for Salesforce Orgs leveraging [Agentforce Vibes](http
 | Component | Version | Pinned? | Source |
 |-----------|---------|---------|--------|
 | VS Code | `1.92.0` | Yes | `wdio.conf.mts` |
-| Agentforce (`salesforcedx-einstein-gpt`) | `3.20.1` | **No — `latest`** | `ava-engine.yml` |
-| salesforcedx-vscode-core | `65.13.1` | Yes | `ava-engine.yml` |
-| salesforcedx-vscode-services | `65.13.1` | Yes | `ava-engine.yml` |
+| Agentforce (`salesforcedx-einstein-gpt`) | `latest` | **No — `latest`** | `scripts/bootstrap-extensions.js` |
+| salesforcedx-vscode-core | `65.13.1` | Yes | `scripts/bootstrap-extensions.js` |
+| salesforcedx-vscode-services | `65.13.1` | Yes | `scripts/bootstrap-extensions.js` |
 | Salesforce CLI (`@salesforce/cli`) | `latest` | **No** | `ava-engine.yml` |
 | Node.js | `20.19.5` (local) / `20` (CI) | Partial | `package.json` (volta) |
 | `wdio-vscode-service` | `6.1.4` | Yes | `package-lock.json` |
@@ -20,7 +20,7 @@ End-to-end security tests for Salesforce Orgs leveraging [Agentforce Vibes](http
 | `typescript` | `4.9.5` | Yes | `package-lock.json` |
 | `mocha` | `10.8.2` | Yes | `package-lock.json` |
 
-> ⚠ **Agentforce** and **Salesforce CLI** are pulled as `latest` on every CI run. If a run breaks unexpectedly, check whether either was updated. Pin them in `ava-engine.yml` once a stable version is confirmed.
+> ⚠ **Agentforce** and **Salesforce CLI** are pulled as `latest` on every CI run. If a run breaks unexpectedly, check whether either was updated. Pin Agentforce in `scripts/bootstrap-extensions.js` and Salesforce CLI in `ava-engine.yml` once stable versions are confirmed.
 
 ## How it works
 
@@ -37,8 +37,9 @@ Extensions **cannot** be loaded via `--extension-development-path` because VS Co
 Run automatically as a `prewdio` hook before every test run. It:
 
 1. **Scaffolds the SFDX project** under `sfdx-project/` if it doesn't exist (required as the workspace root). Override with `SFDX_PROJECT_PATH`.
-2. **Installs the einstein extension** from `test/extensions/salesforcedx-einstein-gpt/` into `~/.wdio-vscode-service/storage/extensions/` and registers it in `extensions.json`.
-3. **Copies SFDX auth files** from `~/.sfdx/*.json` into the test VS Code user-data directory so the test instance can authenticate to your org without a login prompt.
+2. **Bootstraps Salesforce VS Code extensions** by running `scripts/bootstrap-extensions.js`, which downloads missing VSIX files and extracts Agentforce, core, and services into the locations VS Code/WebdriverIO expects.
+3. **Registers extensions** in `~/.wdio-vscode-service/storage/extensions/extensions.json` so VS Code dependency resolution sees them.
+4. **Copies SFDX auth files** from `~/.sfdx/*.json` into the test VS Code user-data directory so the test instance can authenticate to your org without a login prompt.
 
 ### `wdio.conf.mts`
 
@@ -67,7 +68,7 @@ Applied automatically during `npm install` (via `postinstall`) and again by both
 
 ## First-time setup
 
-`test/extensions/` is gitignored. On a fresh machine you need to obtain and install the three extension VSIXes before running tests.
+`test/extensions/` is gitignored. Ava can now bootstrap the required Salesforce VS Code extensions automatically from the VS Code Marketplace. The old manual curl/unzip flow is no longer required for normal local or CI use.
 
 ### 1. Install Node dependencies
 
@@ -75,64 +76,21 @@ Applied automatically during `npm install` (via `postinstall`) and again by both
 npm install
 ```
 
-### 2. Obtain the extension VSIXes
+### 2. Bootstrap Salesforce VS Code extensions
 
-Download the three VSIXes from the VS Code Marketplace using `curl` (no login required):
-
-```sh
-mkdir -p test/extensions
-# Agentforce Vibes (latest — setup.js reads the version from its package.json)
-curl -L -o test/extensions/salesforcedx-einstein-gpt.vsix \
-  "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-einstein-gpt/latest/vspackage"
-
-# Core and Services — pinned to 65.13.1
-curl -L -o test/extensions/salesforcedx-vscode-core.vsix \
-  "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-vscode-core/65.13.1/vspackage"
-
-curl -L -o test/extensions/salesforcedx-vscode-services.vsix \
-  "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-vscode-services/65.13.1/vspackage"
-```
-
-### 3. Extract the extension VSIXes
-
-A VSIX is a ZIP archive. The extension lives inside the `extension/` subfolder.
+This downloads missing VSIX files, extracts Agentforce into `test/extensions/`, and installs the pinned Salesforce core/services extensions into `~/.wdio-vscode-service/storage/extensions/`.
 
 ```sh
-cd test/extensions
-
-# Einstein (Agentforce Vibes) — setup.js reads from this directory directly
-unzip -q salesforcedx-einstein-gpt.vsix 'extension/*' -d einstein-tmp
-mv einstein-tmp/extension salesforcedx-einstein-gpt
-rm -rf einstein-tmp
-
-cd ../..
+npm exec vpr -- bootstrap
+# or, from this repo checkout:
+node bin/ava.js bootstrap
 ```
 
-### 4. Install core and services into the wdio storage directory
+You can skip this explicit step if you want: `npm test` runs `scripts/setup.js`, and setup automatically bootstraps missing extensions before VS Code starts. Running it once up front makes first-run failures easier to diagnose.
 
-`setup.js` only handles einstein. Core and services must be installed manually once per machine:
+Use `EXTENSIONS_PATH=/some/path` if you want the downloaded VSIXes and extracted Agentforce extension outside the repo checkout.
 
-```sh
-mkdir -p ~/.wdio-vscode-service/storage/extensions
-
-cd test/extensions
-
-# Core
-unzip -q salesforcedx-vscode-core.vsix 'extension/*' -d core-tmp
-mv core-tmp/extension \
-  ~/.wdio-vscode-service/storage/extensions/salesforce.salesforcedx-vscode-core-65.13.1
-rm -rf core-tmp
-
-# Services
-unzip -q salesforcedx-vscode-services.vsix 'extension/*' -d svc-tmp
-mv svc-tmp/extension \
-  ~/.wdio-vscode-service/storage/extensions/salesforce.salesforcedx-vscode-services-65.13.1
-rm -rf svc-tmp
-
-cd ../..
-```
-
-### 5. Authenticate with Salesforce
+### 3. Authenticate with Salesforce
 
 The test authenticates using a **Salesforce auth URL** — a self-contained credential string that works identically locally and in CI without interactive login prompts.
 
@@ -156,7 +114,7 @@ sf org display --verbose --target-org <my-org-alias> --json | jq -r '.result.sfd
 
 > **Tip:** Auth URLs encode your session token. Treat them like passwords — don't commit them to git.
 
-### 6. Configure `.env`
+### 4. Configure `.env`
 
 Create a `.env` file at the project root (choose one of the two modes):
 
@@ -177,13 +135,34 @@ AUTO_APPROVE_COMMANDS=1
 
 See [Environment variables](#environment-variables) for all available keys.
 
-### 7. Run the tests
+### 5. Run the tests
 
 ```sh
 npm test
 ```
 
 On first run, `wdio-vscode-service` will download VS Code `1.92.0` into `.wdio-vscode-service/`. Subsequent runs reuse the cached download.
+
+## npm / beta CLI usage
+
+Ava can also be used as an npm-installed CLI. This is the path intended for beta publishing.
+
+```sh
+# once published under the beta dist-tag
+npm install -g vibes-prompt-runner@beta
+
+# safe smoke commands: no Salesforce setup, no VS Code launch
+vpr --help
+vpr --version
+
+# download/install required Salesforce VS Code extensions
+vpr bootstrap
+
+# run from the consumer project directory after creating .env
+vpr
+```
+
+The CLI treats the current working directory as the consumer project root. That is where `.env`, `sfdx-project/`, logs, and generated run artifacts live. The installed package directory is used only for Ava's own scripts, WebdriverIO config, and harness files.
 
 ## Running tests
 
@@ -302,6 +281,43 @@ secrets:
   TARGET_ORG_AUTH_URL: ${{ secrets.TARGET_ORG_AUTH_URL }}
 ```
 
+### Scheduled prompts
+
+Scheduled prompts are supported through normal GitHub Actions cron. This is intentionally just an example workflow: nothing is scheduled unless a consuming repository copies it into `.github/workflows/`.
+
+Copy `examples/scheduled-workflow.yml` to `.github/workflows/scheduled-ava.yml` in the repo that should run on a timer, then edit the cron and prompt.
+
+Key points:
+
+- GitHub cron uses UTC.
+- Keep `workflow_dispatch` enabled so you can test the scheduled prompt manually.
+- Use `TARGET_ORG_AUTH_URL` for predictable beta testing against one org, or `SFDX_AUTH_URL` for scratch org rotation.
+- Scheduled workflows should usually set `auto_approve: true` and use a read-only prompt/profile so they can run unattended.
+
+Minimal scheduled workflow:
+
+```yaml
+name: Scheduled Ava Prompt
+
+on:
+  schedule:
+    - cron: "0 13 * * 1-5" # weekdays at 13:00 UTC
+  workflow_dispatch:
+
+jobs:
+  scheduled-ava:
+    uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
+    with:
+      prompt: "Run a daily Salesforce org health check and summarize risks."
+      ava_profile: live-analysis
+      auto_approve: true
+      auto_select: true
+    secrets:
+      TARGET_ORG_AUTH_URL: ${{ secrets.TARGET_ORG_AUTH_URL }}
+      CALLER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AVA_CHECKOUT_TOKEN: ${{ secrets.AVA_CHECKOUT_TOKEN }}
+```
+
 ### Auto-approving commands in CI
 
 There are two ways to enable auto-approval of Agentforce command execution prompts:
@@ -325,10 +341,11 @@ If you want to pre-seed Agentforce's safe commands allowlist without using blank
 
 ```
 scripts/
-  setup.js              # pre-test setup: installs einstein, copies auth files
-  patch-wdio.js         # patches wdio-vscode-service and VS Code main.js
+  bootstrap-extensions.js # downloads/extracts Salesforce VS Code extensions
+  setup.js                # pre-test setup: scaffolds workspace, bootstraps extensions, copies auth files
+  patch-wdio.js           # patches wdio-vscode-service and VS Code main.js
 test/
-  extensions/           # gitignored — populate manually (see First-time setup)
+  extensions/           # gitignored — populated by vpr bootstrap/setup
     salesforcedx-einstein-gpt/       # extracted einstein extension
     salesforcedx-einstein-gpt.vsix
     salesforcedx-vscode-core.vsix

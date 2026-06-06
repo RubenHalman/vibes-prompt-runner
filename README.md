@@ -1,5 +1,7 @@
 # Vibes Prompt Runner
 
+Vibes Prompt Runner was previously referred to as Ava in early repo/workflow materials. Some legacy file names, labels, and environment variables still use `ava` for backward compatibility.
+
 End-to-end security tests for Salesforce Orgs leveraging [Agentforce Vibes](https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-einstein-gpt) driven by [WebdriverIO](https://webdriver.io/) and [wdio-vscode-service](https://github.com/webdriverio-community/wdio-vscode-service).
 
 ## Dependency Versions
@@ -68,7 +70,7 @@ Applied automatically during `npm install` (via `postinstall`) and again by both
 
 ## First-time setup
 
-`test/extensions/` is gitignored. Ava can now bootstrap the required Salesforce VS Code extensions automatically from the VS Code Marketplace. The old manual curl/unzip flow is no longer required for normal local or CI use.
+`test/extensions/` is gitignored. Vibes Prompt Runner can now bootstrap the required Salesforce VS Code extensions automatically from the VS Code Marketplace. The old manual curl/unzip flow is no longer required for normal local or CI use.
 
 ### 1. Install Node dependencies
 
@@ -145,7 +147,7 @@ On first run, `wdio-vscode-service` will download VS Code `1.92.0` into `.wdio-v
 
 ## npm / beta CLI usage
 
-Ava can also be used as an npm-installed CLI. This is the path intended for beta publishing.
+Vibes Prompt Runner can also be used as an npm-installed CLI. This is the path intended for beta publishing.
 
 ```sh
 # once published under the beta dist-tag
@@ -162,7 +164,7 @@ vpr bootstrap
 vpr
 ```
 
-The CLI treats the current working directory as the consumer project root. That is where `.env`, `sfdx-project/`, logs, and generated run artifacts live. The installed package directory is used only for Ava's own scripts, WebdriverIO config, and harness files.
+The CLI treats the current working directory as the consumer project root. That is where `.env`, `sfdx-project/`, logs, and generated run artifacts live. The installed package directory is used only for Vibes Prompt Runner's own scripts, WebdriverIO config, and harness files.
 
 ## Running tests
 
@@ -228,7 +230,7 @@ sf org display --verbose --target-org <dev-hub-alias> --json | jq -r '.result.sf
 | `AUTO_APPROVE_COMMANDS` | `0` | Set to `1` to auto-approve all Agentforce command execution prompts. |
 | `AUTO_SELECT_OPTION` | `0` | Set to `1` to auto-select the first option when Agentforce presents multiple choices (e.g. "Which approach?"). When `0`, the run fails with a `NEEDS_INPUT` log section listing all options — use this to improve your prompt so it answers the question upfront. |
 | `AVA_PROFILE` | _(optional)_ | Built-in prompt profile name. `live-analysis` tells Agentforce to query the authenticated org directly. `live-metadata` tells Agentforce to fetch metadata from the org already authenticated for the run: the selected scratch org in scratch mode, or the target org in target-org mode. |
-| `SAFE_COMMANDS_ALLOWLIST` | _(optional)_ | Comma-separated commands to add to Agentforce's safe commands allowlist. When set, Ava opens the Agentforce UI and seeds the allowlist before the prompt runs. When unset, Ava uses a built-in default allowlist for the active profile: read/query org commands for standard analysis profiles, and a metadata retrieval set for `live-metadata`. |
+| `SAFE_COMMANDS_ALLOWLIST` | _(optional)_ | Comma-separated commands to add to Agentforce's safe commands allowlist. When set, Vibes Prompt Runner opens the Agentforce UI and seeds the allowlist before the prompt runs. When unset, Vibes Prompt Runner uses a built-in default allowlist for the active profile: read/query org commands for standard analysis profiles, and a metadata retrieval set for `live-metadata`. |
 | `SFDX_PROJECT_PATH` | `sfdx-project` | SFDX workspace root opened in VS Code. Override to point at a real project and run against its metadata. Run logs are written to `<SFDX_PROJECT_PATH>/logs/`. |
 | `RESULTS_API_URL` | _(optional)_ | URL to POST test results to after each run. |
 | `RESULTS_API_KEY` | _(optional)_ | Bearer token for `RESULTS_API_URL`. |
@@ -285,7 +287,7 @@ secrets:
 
 Scheduled prompts are supported through normal GitHub Actions cron. This is intentionally just an example workflow: nothing is scheduled unless a consuming repository copies it into `.github/workflows/`.
 
-Copy `examples/scheduled-workflow.yml` to `.github/workflows/scheduled-ava.yml` in the repo that should run on a timer, then edit the cron and prompt.
+Copy `examples/scheduled-workflow.yml` to `.github/workflows/scheduled-vpr.yml` in the repo that should run on a timer, then edit the cron and prompt.
 
 Key points:
 
@@ -297,7 +299,7 @@ Key points:
 Minimal scheduled workflow:
 
 ```yaml
-name: Scheduled Ava Prompt
+name: Scheduled Vibes Prompt Runner Prompt
 
 on:
   schedule:
@@ -305,7 +307,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  scheduled-ava:
+  scheduled-vpr:
     uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
     with:
       prompt: "Run a daily Salesforce org health check and summarize risks."
@@ -409,4 +411,4 @@ If VS Code shows a "damaged, move to Bin" dialog anyway, delete `.wdio-vscode-se
 1. The workflow runs `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true` before the test step.
 2. `--disable-setuid-sandbox` is passed alongside `--disable-gpu` and `--disable-dev-shm-usage` via `vscodeArgs` in `wdio.conf.mts`.
 
-**Note on status reporting:** The workflow uses `exit 0` to always succeed (so it can post logs back to the issue). The real test exit code is captured and reflected in the issue label (`ava-success` vs `ava-failed`) and the comment emoji.
+**Note on status reporting:** The workflow uses `exit 0` to always succeed (so it can post logs back to the issue). The real test exit code is captured and reflected in the legacy issue label (`ava-success` vs `ava-failed`) and the comment emoji.

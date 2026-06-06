@@ -19,7 +19,7 @@
     "commands": []
   },
   "bin": {
-    "vpr": "bin/ava.js"
+    "vpr": "bin/vpr.js"
   },
   "files": [
     "bin/",

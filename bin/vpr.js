@@ -31,7 +31,7 @@ Usage:
   vpr
   vpr bootstrap
 
-Runs the Ava WebdriverIO/VS Code test harness from the current directory.
+Runs the Vibes Prompt Runner WebdriverIO/VS Code harness from the current directory.
 The current directory is the consumer project root for .env, sfdx-project/,
 logs, and VS Code cache files.
 

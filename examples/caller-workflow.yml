@@ -31,7 +31,7 @@
 #
 #   3. Create labels: ava-run, ava-success, ava-failed
 #
-#   4. Copy examples/ava-run.md to .github/ISSUE_TEMPLATE/ava-run.md in your repo
+#   4. Copy examples/vpr-run.md to .github/ISSUE_TEMPLATE/vpr-run.md in your repo
 #      so issues get the prompt area and checkboxes pre-populated.
 #
 #
@@ -52,17 +52,17 @@
 #                         Note: use together with auto-approve for data query prompts —
 #                         auto-select alone answers questions but won't approve commands.
 #                         Omit to get a NEEDS_INPUT failure listing the options.
-#   - [x] plan-mode     — start in Plan mode; AVA auto-switches to Act when
+#   - [x] plan-mode     — start in Plan mode; VPR auto-switches to Act when
 #                         Agentforce surfaces the toggle after planning
 #   - safe-commands: sf data query,sf org display,sf org list
 #                         Optional comma-separated commands to pre-add to Agentforce's
-#                         safe commands allowlist. Ava will open the UI and seed them
+#                         safe commands allowlist. Vibes Prompt Runner will open the UI and seed them
 #                         before the prompt runs.
 #
 #   The parse step strips the --- footer and HTML comments before sending the
 #   prompt to Agentforce, so only your actual task text reaches the agent.
 
-name: Run Ava
+name: Run Vibes Prompt Runner
 
 on:
   issues:

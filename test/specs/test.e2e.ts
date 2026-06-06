@@ -41,7 +41,7 @@ const VSCODE_SETTINGS  = path.join(
 const DEFAULT_SAFE_COMMANDS = ['sf data query', 'sf data query --use-tooling-api', 'sf org display', 'sf org list'];
 const PROFILE_PREFIXES: Record<string, string> = {
   'live-analysis': 'The Salesforce org is already authenticated. Always query the live org directly using sf data query, sf org display, or similar SF CLI commands. Do not search local project files for org metadata. When querying metadata types (Flow, ApexClass, CustomObject, ApexTrigger, ApexCodeCoverageAggregate, and similar), always use --use-tooling-api (e.g. sf data query --use-tooling-api "SELECT ..."); standard data queries do not reach the metadata layer.',
-  'live-metadata': 'Ava already authenticated Salesforce CLI against the org selected for this run. In scratch org mode, use the scratch org created or reused from the Dev Hub auth URL. In target org mode, use the target org authenticated from TARGET_ORG_AUTH_URL. Prefer fetching metadata from that authenticated org before relying on local project files. Use Salesforce CLI commands such as sf org display, sf org list metadata-types, sf project generate manifest --from-org, sf project retrieve preview, and sf project retrieve start as needed. Do not deploy, mutate org configuration, or change org data unless the prompt explicitly asks for it.',
+  'live-metadata': 'Vibes Prompt Runner already authenticated Salesforce CLI against the org selected for this run. In scratch org mode, use the scratch org created or reused from the Dev Hub auth URL. In target org mode, use the target org authenticated from TARGET_ORG_AUTH_URL. Prefer fetching metadata from that authenticated org before relying on local project files. Use Salesforce CLI commands such as sf org display, sf org list metadata-types, sf project generate manifest --from-org, sf project retrieve preview, and sf project retrieve start as needed. Do not deploy, mutate org configuration, or change org data unless the prompt explicitly asks for it.',
 };
 const PROFILE_SAFE_COMMANDS: Record<string, string[]> = {
   'live-analysis': DEFAULT_SAFE_COMMANDS,
@@ -1809,7 +1809,7 @@ describe('Agentforce Vibes POC', () => {
         lines.push('');
         lines.push('Use the above to update your prompt or prompt_prefix so the agent has what it needs upfront.');
       } else if (hasQuestion) {
-        lines.push('Ava stopped because the agent asked a question and auto_select was not enabled or ran out of fresh options.');
+        lines.push('Vibes Prompt Runner stopped because the agent asked a question and auto_select was not enabled or ran out of fresh options.');
         lines.push('Enable auto_select in the issue or profile, or add context to the prompt that pre-answers the agent\'s question.');
       } else if (hasStopped) {
         lines.push('The agent reached a stopping point (approval required or explicit stop command) without completing the task.');

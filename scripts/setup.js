@@ -216,7 +216,7 @@ if (!fs.existsSync(einsteinSrc)) {
   if (!defFile) {
     defFile = path.join(os.tmpdir(), `scratch-def-${Date.now()}.json`);
     fs.writeFileSync(defFile, JSON.stringify({
-      orgName: 'Ava Test Scratch Org', edition: 'Developer', features: [], settings: {},
+      orgName: 'VPR Test Scratch Org', edition: 'Developer', features: [], settings: {},
     }, null, 2));
     console.log(`[scratch-org] Using minimal inline scratch def: ${defFile}`);
   }

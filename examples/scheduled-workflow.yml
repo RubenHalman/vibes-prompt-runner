@@ -1,7 +1,7 @@
-# Copy this file to .github/workflows/scheduled-ava.yml in any repo that needs
-# Ava to run a prompt on a timer.
+# Copy this file to .github/workflows/scheduled-vpr.yml in any repo that needs
+# Vibes Prompt Runner to run a prompt on a timer.
 #
-# This is intentionally non-invasive: it does not change ava-engine.yml and it
+# This is intentionally non-invasive: it does not change the reusable engine workflow and it
 # does not run unless a consuming repository copies this example into its own
 # .github/workflows/ directory.
 #
@@ -22,7 +22,7 @@
 #   - Start with TARGET_ORG_AUTH_URL for predictable beta testing, or use
 #     SFDX_AUTH_URL when you want isolated scratch org runs.
 
-name: Scheduled Ava Prompt
+name: Scheduled Vibes Prompt Runner Prompt
 
 on:
   # Every weekday at 13:00 UTC. Change this to your desired schedule.
@@ -37,7 +37,7 @@ permissions:
   issues: write
 
 jobs:
-  scheduled-ava:
+  scheduled-vpr:
     uses: Halmanandco/ava/.github/workflows/ava-engine.yml@main
     with:
       prompt: |

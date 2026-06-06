@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 
 // Load .env before reading any env vars
 ;(function loadDotEnv() {
@@ -55,6 +55,17 @@ if (!fs.existsSync(sfdxProjectDir)) {
 const EXTENSIONS_BASE = process.env.EXTENSIONS_PATH
   ? path.resolve(process.env.EXTENSIONS_PATH)
   : path.join(PKG_ROOT, 'test', 'extensions');
+
+try {
+  execFileSync(process.execPath, [path.join(PKG_ROOT, 'scripts', 'bootstrap-extensions.js')], {
+    stdio: 'inherit',
+    env: process.env,
+  });
+} catch (err) {
+  console.error('[extensions] Failed to bootstrap Salesforce VS Code extensions');
+  process.exit(err.status || 1);
+}
+
 const einsteinSrc = path.join(EXTENSIONS_BASE, 'salesforcedx-einstein-gpt');
 const extensionsDir = path.join(os.homedir(), '.wdio-vscode-service', 'storage', 'extensions');
 const extensionsJson = path.join(extensionsDir, 'extensions.json');

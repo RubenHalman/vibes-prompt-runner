@@ -128,32 +128,7 @@ jobs:
         run: npm ci
 
       - name: Download and install VS Code extensions
-        run: |
-          mkdir -p test/extensions
-
-          curl -sL --compressed -o test/extensions/salesforcedx-einstein-gpt.vsix \
-            "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-einstein-gpt/latest/vspackage"
-
-          curl -sL --compressed -o test/extensions/salesforcedx-vscode-core.vsix \
-            "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-vscode-core/65.13.1/vspackage"
-          curl -sL --compressed -o test/extensions/salesforcedx-vscode-services.vsix \
-            "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/salesforce/vsextensions/salesforcedx-vscode-services/65.13.1/vspackage"
-
-          cd test/extensions
-          unzip -q salesforcedx-einstein-gpt.vsix 'extension/*' -d einstein-tmp
-          mv einstein-tmp/extension salesforcedx-einstein-gpt
-          rm -rf einstein-tmp
-
-          mkdir -p ~/.wdio-vscode-service/storage/extensions
-          unzip -q salesforcedx-vscode-core.vsix 'extension/*' -d core-tmp
-          mv core-tmp/extension \
-            ~/.wdio-vscode-service/storage/extensions/salesforce.salesforcedx-vscode-core-65.13.1
-          rm -rf core-tmp
-
-          unzip -q salesforcedx-vscode-services.vsix 'extension/*' -d svc-tmp
-          mv svc-tmp/extension \
-            ~/.wdio-vscode-service/storage/extensions/salesforce.salesforcedx-vscode-services-65.13.1
-          rm -rf svc-tmp
+        run: node scripts/bootstrap-extensions.js
 
       # Create the linked dev branch in the client repo.
       # The scaffolded sfdx-project/ is used as the VS Code workspace (Agentforce requires a
